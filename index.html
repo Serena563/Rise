@@ -474,7 +474,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="sheet" id="sheet"><div class="grab"></div><div class="inner" id="sheetInner"></div></div>
 
 <script>
-const VERSION = '2026-11-17a';
+const VERSION = '2026-12-15a';
 const KEY = 'sterk.v1';
 const BRIDGE_KEY = 'lately.bridge.beweging';
 
@@ -576,7 +576,13 @@ try{ S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)||'{}'));
 S.settings = Object.assign(defaults().settings, S.settings||{});
 S.levels = Object.assign(defaults().levels, S.levels||{});
 
+// Onthoud hoe laat je iets aftikte (alleen voor vandaag), zodat Lately het bij de goede check-in zet.
+function stampTimes(){ const k=iso(new Date()), d=S.days&&S.days[k]; if(!d) return; const n=new Date(), t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  if(d.cali){ if(d.cali.done&&!d.cali.at) d.cali.at=t; if(!d.cali.done) delete d.cali.at; }
+  if(d.loop&&!d.loop.at) d.loop.at=t;
+  if(d.wandel&&!d.wandel.at) d.wandel.at=t; }
 function save(quiet){
+  try{ stampTimes(); }catch(e){}
   if(!quiet) S.updatedAt = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   writeBridge();
@@ -596,7 +602,10 @@ function writeBridge(){
       loopbandMin: d.loop ? d.loop.min : 0,
       loopbandHelling: d.loop ? normInc(d.loop.inc) : null,
       loopbandSnelheid: d.loop ? (d.loop.speed||null) : null,
-      wandelMin: d.wandel ? d.wandel.min : 0
+      wandelMin: d.wandel ? d.wandel.min : 0,
+      caliAt: d.cali && d.cali.done ? (d.cali.at||null) : null,
+      loopAt: d.loop ? (d.loop.at||null) : null,
+      wandelAt: d.wandel ? (d.wandel.at||null) : null
     });
   });
   try{ localStorage.setItem(BRIDGE_KEY, JSON.stringify({source:'Rise', version:VERSION, updated:new Date().toISOString(), days:out})); }catch(e){}

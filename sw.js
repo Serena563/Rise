@@ -1,4 +1,4 @@
-const CACHE = 'rise-2026-11-17a';
+const CACHE = 'rise-2026-12-15a';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
